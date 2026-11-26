@@ -7,7 +7,6 @@ from funciones_frecuencia_0013 import (
     obtener_espectro,
     guardar_grafica
 )
-
 # Meredith Aguirre NC = 0013
 # 1. Cargar la imagen
 imagen = cargar_imagen()

@@ -5,27 +5,31 @@
 import numpy as np
 import cv2
 import os
-from skimage import data
+from skimage import data, color
 import matplotlib.pyplot as plt
 # Meredith Aguirre NC = 0013
 
-imagen = data.astronaut()
-transformada = np.fft.fft2(imagen)
-espectro = np.fft.fftshift(transformada) # Mueve las bajas frecuencias al centro
-
 def cargar_imagen():
-    """Obtiene la imagen del Astronauta en escala de grises."""
-    return data.camera()
+    imagen_color = data.astronaut()
+    # Convertir de RGB (3D) a escala de grises (2D)
+    imagen_gris = color.rgb2gray(imagen_color)
+    return imagen_gris
 
 def obtener_espectro(imagen):
-    """Calcula la Transformada de Fourier y devuelve el espectro visualizable."""
-    # 1. Transformada de Fourier 2D
-    f_transform = np.fft.fft2(imagen)
-    # 2. Desplazamiento del origen al centro
-    f_shift = np.fft.fftshift(f_transform)
-    # 3. Magnitud y escala logarítmica para visualización (evitamos log(0) sumando 1)
-    espectro = 20 * np.log(np.abs(f_shift) + 1)
-    return espectro
+    # 1. Si la imagen es a color (3 canales), convertir a escala de grises
+    if len(imagen.shape) == 3:
+        imagen = np.mean(imagen, axis=2)
+        
+    # 2. Calcular la Transformada Rápida de Fourier 2D
+    f = np.fft.fft2(imagen)
+    
+    # 3. Mover la componente de frecuencia cero (DC) al centro
+    f_centrada = np.fft.fftshift(f)
+    
+    # 4. Calcular el espectro de magnitud en escala logarítmica (+1 evita log(0))
+    espectro_magnitud = 20 * np.log(np.abs(f_centrada) + 1)
+    
+    return espectro_magnitud
 
 def aplicar_filtro_frecuencia(imagen, kernel):
     """
